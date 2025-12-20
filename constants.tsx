@@ -26,11 +26,11 @@ export const WEIGHTS_SLOT_4_5 = {
 };
 
 /**
- * Normalizes rarity for file paths:
- * SP -> sp, SR_PLUS -> sr_plus, etc.
+ * Normalizes rarity for file paths to match uppercase filenames:
+ * SP -> SP, SR_PLUS -> SR_PLUS, etc.
  */
 const normalizeRarityForFile = (rarity: string): string => {
-  return rarity.toLowerCase().replace(/\+/g, '_plus').replace(/\s+/g, '_');
+  return rarity.toUpperCase().replace(/\+/g, '_PLUS').replace(/\s+/g, '_');
 };
 
 /**
@@ -50,7 +50,7 @@ const createPool = (rarity: Rarity, count: number): Card[] => {
       id: `${rarity}-${paddedId}`,
       name: name,
       rarity,
-      // Path used by the scraper script: assets/cards/rarity_001.png
+      // Path adjusted to use uppercase rarity part as requested: assets/cards/RARITY_001.png
       imageUrl: `assets/cards/${fileRarity}_${paddedId}.png`,
       // Fallback placeholder image
       description: `https://picsum.photos/seed/shining_soul_${rarity}_${paddedId}/400/600`
