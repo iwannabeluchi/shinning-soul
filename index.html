@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Reverse: 1999 x Shining Soul</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Spectral:wght@300;400;600&display=swap" rel="stylesheet">
@@ -13,10 +13,13 @@
             --vintage-green: #718a7c;
             --vintage-orange: #e88c5d;
         }
-        body {
+        html, body, #root {
+            height: 100%;
             margin: 0;
             padding: 0;
             background-color: var(--vintage-cream);
+        }
+        body {
             background-image: url('https://www.transparenttextures.com/patterns/old-map.png');
             color: #3e3a36;
             font-family: 'Spectral', serif;
@@ -34,15 +37,12 @@
             opacity: 0.2;
             pointer-events: none;
         }
-        
-        /* Magazine Page Shape - Slightly irregular and organic */
         .magazine-page-shape {
             clip-path: polygon(
                 1% 1%, 98% 0%, 100% 2%, 99% 97%, 97% 100%, 2% 99%, 0% 98%, 1% 3%
             );
             filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
         }
-
         .cutout-border {
             filter: drop-shadow(2px 2px 5px rgba(0,0,0,0.1));
             clip-path: polygon(
@@ -50,13 +50,10 @@
                 100% 98%, 95% 100%, 85% 97%, 70% 99%, 55% 96%, 40% 100%, 25% 97%, 15% 100%, 5% 98%, 0% 100%
             );
         }
-        
-        /* Atmospheric "Blurred" Glows - Multi-layered for depth */
         @keyframes soft-pulse {
             0%, 100% { opacity: 0.6; filter: blur(15px); }
             50% { opacity: 1; filter: blur(25px); }
         }
-
         .atmosphere-glow {
             position: absolute;
             inset: -40px;
@@ -67,8 +64,6 @@
             animation: soft-pulse 4s ease-in-out infinite;
             filter: blur(20px);
         }
-
-        /* SP Specialized Red-Gold Bloom */
         @keyframes bloom-sp {
             0%, 100% { box-shadow: 0 0 40px 10px rgba(255, 215, 0, 0.2), 0 0 80px 20px rgba(239, 68, 68, 0.1); }
             50% { box-shadow: 0 0 70px 30px rgba(255, 215, 0, 0.4), 0 0 120px 40px rgba(239, 68, 68, 0.25); }
@@ -76,15 +71,8 @@
         .bloom-sp {
             animation: bloom-sp 5s ease-in-out infinite;
         }
-
-        .perspective-2000 {
-            perspective: 2000px;
-        }
-        
-        .preserve-3d {
-            transform-style: preserve-3d;
-        }
-
+        .perspective-2000 { perspective: 2000px; }
+        .preserve-3d { transform-style: preserve-3d; }
         @keyframes floating-particles {
           0% { transform: translateY(0) scale(1); opacity: 0; }
           20% { opacity: 0.8; }
@@ -105,5 +93,6 @@
 </head>
 <body class="paper-texture">
     <div id="root"></div>
+    <script type="module" src="./index.tsx"></script>
 </body>
 </html>

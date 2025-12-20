@@ -1,9 +1,9 @@
 
 import { Card, Rarity } from './types';
 
-export const PRICE_PER_PACK = 9.9; // 1 pack (5 cards) = 9.9 CNY
+export const PRICE_PER_PACK = 9.9;
 
-// Slot 3 Weights (LR / LR+ / LSR+ / MR)
+// Slot 3 Weights: Determines the middle card rarity
 export const WEIGHTS_SLOT_3 = {
   [Rarity.LR]: 50.00,
   [Rarity.LR_PLUS]: 31.25,
@@ -11,7 +11,7 @@ export const WEIGHTS_SLOT_3 = {
   [Rarity.MR]: 6.25,
 };
 
-// Slot 4 & 5 Weights (SR / SR+ / SSR / SSR+ / LSR / VR / XR / CE / SE / SP)
+// Slot 4 & 5 Weights: Determines the last two cards rarity
 export const WEIGHTS_SLOT_4_5 = {
   [Rarity.SR]: 75.00,
   [Rarity.SR_PLUS]: 37.50,
@@ -26,41 +26,41 @@ export const WEIGHTS_SLOT_4_5 = {
 };
 
 /**
- * 命名规则转换器:
- * 1. 全部小写
- * 2. '+' 替换为 '_plus'
- * 3. 空格替换为 '_'
+ * Normalizes rarity for file paths:
+ * SP -> sp, SR_PLUS -> sr_plus, etc.
  */
 const normalizeRarityForFile = (rarity: string): string => {
-  return rarity
-    .toLowerCase()
-    .replace(/\+/g, '_plus')
-    .replace(/\s+/g, '_');
+  return rarity.toLowerCase().replace(/\+/g, '_plus').replace(/\s+/g, '_');
 };
 
 /**
- * 核心卡片生成逻辑
+ * Generates a card pool for a specific rarity.
+ * Uses generic naming format: {RARITY}-{ID} (e.g., SP-001)
  */
 const createPool = (rarity: Rarity, count: number): Card[] => {
   const fileRarity = normalizeRarityForFile(rarity);
   
   return Array.from({ length: count }, (_, i) => {
     const paddedId = (i + 1).toString().padStart(3, '0');
+    // Generates generic name like "SP-001" or "SR+-001"
+    const displayRarity = rarity.replace('_PLUS', '+');
+    const name = `${displayRarity}-${paddedId}`;
     
     return {
       id: `${rarity}-${paddedId}`,
-      name: `${rarity.replace('_PLUS', '+')} ${paddedId}`,
+      name: name,
       rarity,
-      // 预设路径：assets/cards/稀有度_序号.png
+      // Path used by the scraper script: assets/cards/rarity_001.png
       imageUrl: `assets/cards/${fileRarity}_${paddedId}.png`,
-      // 备用图片
+      // Fallback placeholder image
       description: `https://picsum.photos/seed/shining_soul_${rarity}_${paddedId}/400/600`
     };
   });
 };
 
 /**
- * 卡池定义 - 恢复原始数量和通用名称
+ * Full card pool definition with updated counts.
+ * Counts are set to accommodate the scraped images (SP:1, SE:6, etc.)
  */
 export const CARD_POOL: Record<Rarity, Card[]> = {
   [Rarity.SP]: createPool(Rarity.SP, 1),
@@ -74,13 +74,13 @@ export const CARD_POOL: Record<Rarity, Card[]> = {
   [Rarity.LSR]: createPool(Rarity.LSR, 10),
   [Rarity.LR_PLUS]: createPool(Rarity.LR_PLUS, 14),
   [Rarity.LR]: createPool(Rarity.LR, 14),
-  [Rarity.SSR_PLUS]: createPool(Rarity.SSR_PLUS, 7),
-  [Rarity.SSR]: createPool(Rarity.SSR, 7),
+  [Rarity.SSR_PLUS]: createPool(Rarity.SSR_PLUS, 12),
+  [Rarity.SSR]: createPool(Rarity.SSR, 12),
   [Rarity.SR_PLUS]: createPool(Rarity.SR_PLUS, 15),
   [Rarity.SR]: createPool(Rarity.SR, 15),
   
-  [Rarity.R]: createPool(Rarity.R, 28),
-  [Rarity.N]: createPool(Rarity.N, 28),
+  [Rarity.R]: createPool(Rarity.R, 20),
+  [Rarity.N]: createPool(Rarity.N, 20),
   
   [Rarity.MEMORY]: createPool(Rarity.MEMORY, 1),
   [Rarity.AVATAR]: createPool(Rarity.AVATAR, 1),

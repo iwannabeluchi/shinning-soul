@@ -13,12 +13,16 @@ const STORAGE_KEY = 'shining_soul_v2_data';
 
 const App: React.FC = () => {
   const [userState, setUserState] = useState<UserState>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : {
-      totalSpent: 0,
-      inventory: [],
-      pullHistory: []
-    };
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {
+        totalSpent: 0,
+        inventory: [],
+        pullHistory: []
+      };
+    } catch (e) {
+      return { totalSpent: 0, inventory: [], pullHistory: [] };
+    }
   });
 
   const [summonResults, setSummonResults] = useState<Card[][] | null>(null);
@@ -42,7 +46,7 @@ const App: React.FC = () => {
           newInventory.push(card);
         });
       });
-      newState.inventory = newInventory.slice(-20000); 
+      newState.inventory = newInventory.slice(-10000); 
       return newState;
     });
     
@@ -82,13 +86,13 @@ const App: React.FC = () => {
 
   const unlockedCount = Object.keys(inventoryCounts).length;
   const totalPossible = allCards.length;
-  const syncRate = ((unlockedCount / totalPossible) * 100).toFixed(1);
+  const syncRate = totalPossible > 0 ? ((unlockedCount / totalPossible) * 100).toFixed(1) : "0.0";
 
   return (
-    <div className="relative h-screen w-full flex flex-col select-none bg-[#ebe4d5] paper-texture overflow-hidden">
+    <div className="relative min-h-screen lg:h-screen w-full flex flex-col select-none bg-[#ebe4d5] paper-texture overflow-hidden">
       <div className={`flex flex-col flex-1 transition-all duration-500 ${activeTab === 'archive' ? 'blur-xl scale-95 opacity-0 pointer-events-none' : 'opacity-100 scale-100'}`}>
-        <header className="pt-8 md:pt-12 px-6 md:px-12 flex flex-col items-center z-10">
-          <h1 className="text-2xl md:text-4xl font-black tracking-widest text-[#3e3a36] italic uppercase">重返未来 | 闪魂</h1>
+        <header className="pt-8 md:pt-12 px-6 md:px-12 flex flex-col items-center z-10 shrink-0">
+          <h1 className="text-2xl md:text-4xl font-black tracking-widest text-[#3e3a36] italic uppercase text-center">重返未来 | 闪魂</h1>
           <p className="text-[8px] md:text-[10px] tracking-[0.4em] md:tracking-[0.5em] opacity-40 uppercase mt-2">REVERSE: 1999 x SHINING SOUL</p>
           
           <div className="mt-6 md:mt-8 px-4 md:px-6 py-2 border-b-2 border-t-2 border-[#3e3a36]/10 flex flex-col items-center">
@@ -98,10 +102,10 @@ const App: React.FC = () => {
         </header>
 
         <main className="flex-1 flex items-center justify-center p-4 relative overflow-hidden">
-          <div className="w-1 h-24 md:h-32 bg-[#3e3a36]/5 rounded-full"></div>
+          <div className="w-1 h-24 md:h-32 bg-[#3e3a36]/5 rounded-full animate-pulse"></div>
         </main>
 
-        <footer className="h-40 md:h-64 flex flex-col items-center justify-center gap-4 md:gap-8 z-30 pb-6 md:pb-12">
+        <footer className="h-40 md:h-64 flex flex-col items-center justify-center gap-4 md:gap-8 z-30 pb-6 md:pb-12 shrink-0">
           <div className="flex gap-4 md:gap-10">
             <button onClick={() => handleSummon(1)} className="group px-4 md:px-8 py-3 md:py-4 bg-transparent border-2 border-[#3e3a36] hover:bg-[#3e3a36] hover:text-white transition-all cutout-border flex flex-col items-center min-w-[110px] md:min-w-[140px]">
               <span className="font-black text-sm md:text-xl uppercase italic">订阅1本</span>
