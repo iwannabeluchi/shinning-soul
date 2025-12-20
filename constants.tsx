@@ -30,7 +30,6 @@ export const WEIGHTS_SLOT_4_5 = {
  * 1. 全部小写
  * 2. '+' 替换为 '_plus'
  * 3. 空格替换为 '_'
- * 示例: "SSR+" -> "ssr_plus", "Memory Exchange" -> "memory_exchange"
  */
 const normalizeRarityForFile = (rarity: string): string => {
   return rarity
@@ -41,7 +40,6 @@ const normalizeRarityForFile = (rarity: string): string => {
 
 /**
  * 核心卡片生成逻辑
- * 如果您增加了图片数量，只需修改这里的 count 参数即可
  */
 const createPool = (rarity: Rarity, count: number): Card[] => {
   const fileRarity = normalizeRarityForFile(rarity);
@@ -55,15 +53,14 @@ const createPool = (rarity: Rarity, count: number): Card[] => {
       rarity,
       // 预设路径：assets/cards/稀有度_序号.png
       imageUrl: `assets/cards/${fileRarity}_${paddedId}.png`,
-      // 备用图片（当本地图片加载失败时显示）
+      // 备用图片
       description: `https://picsum.photos/seed/shining_soul_${rarity}_${paddedId}/400/600`
     };
   });
 };
 
 /**
- * 卡池定义
- * 修改下方的数字（如 7, 14, 28）可以快速增减该稀有度的卡片总数
+ * 卡池定义 - 恢复原始数量和通用名称
  */
 export const CARD_POOL: Record<Rarity, Card[]> = {
   [Rarity.SP]: createPool(Rarity.SP, 1),
