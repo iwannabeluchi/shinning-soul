@@ -1,7 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Card, Rarity } from '../types';
-import CharacterCard from './CharacterCard';
+import { Card, Rarity } from '../types.ts';
+import CharacterCard from './CharacterCard.tsx';
 
 interface SummonModalProps {
   packs: Card[][];

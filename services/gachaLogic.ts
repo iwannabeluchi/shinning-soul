@@ -1,6 +1,6 @@
 
-import { Card, Rarity } from '../types';
-import { CARD_POOL, WEIGHTS_SLOT_3, WEIGHTS_SLOT_4_5 } from '../constants';
+import { Card, Rarity } from '../types.ts';
+import { CARD_POOL, WEIGHTS_SLOT_3, WEIGHTS_SLOT_4_5 } from '../constants.tsx';
 
 const getRandomFromPool = (rarity: Rarity): Card => {
   const pool = CARD_POOL[rarity];

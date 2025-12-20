@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Reverse: 1999 x Shining Soul</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Babel 以支持在浏览器中直接运行 TSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Spectral:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -93,6 +95,7 @@
 </head>
 <body class="paper-texture">
     <div id="root"></div>
-    <script type="module" src="./index.tsx"></script>
+    <!-- 使用 text/babel 类型，并添加必要的 data 属性，告知 Babel 解析 TSX 和 ES 模块 -->
+    <script type="text/babel" data-type="module" data-presets="react,typescript" src="./index.tsx"></script>
 </body>
 </html>

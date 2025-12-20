@@ -1,13 +1,13 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { UserState, Card, Rarity } from './types';
+import { UserState, Card, Rarity } from './types.ts';
 import { 
   PRICE_PER_PACK,
   CARD_POOL
-} from './constants';
-import { performPackPull, performMultiPackPull } from './services/gachaLogic';
-import SummonModal from './components/SummonModal';
-import CharacterCard from './components/CharacterCard';
+} from './constants.tsx';
+import { performPackPull, performMultiPackPull } from './services/gachaLogic.ts';
+import SummonModal from './components/SummonModal.tsx';
+import CharacterCard from './components/CharacterCard.tsx';
 
 const STORAGE_KEY = 'shining_soul_v2_data';
 
