@@ -24,19 +24,19 @@ export const WEIGHTS_SLOT_4_5 = {
 };
 
 /**
- * 核心路径生成逻辑修复：
- * 1. 必须使用反引号 `` 才能解析 ${} 变量。
- * 2. 路径必须是 "assets/..."，因为 index.html 在根目录。
+ * 路径生成逻辑修复：
+ * 1. 使用 "./" 强制浏览器相对于当前子目录寻找资源。
+ * 2. 将 "+" 替换为 "_plus" 以避免 URL 编码问题，请确保你的文件名也同步修改。
  */
 const createPool = (rarity: Rarity, count: number): Card[] => {
   return Array.from({ length: count }, (_, i) => {
     const paddedId = (i + 1).toString().padStart(3, '0');
     
-    // 转换稀有度字符串为文件名，并确保清理空格
-    const fileNameRarity = rarity.replace(/\s+/g, '_').trim();
+    // 转换稀有度字符串为文件名：去掉空格，并将 + 替换为 _plus
+    const fileNameRarity = rarity.replace('+', '_plus').replace(/\s+/g, '_').trim();
     
-    // 生成路径：使用反引号确保变量插值生效
-    const relativePath = `assets/cards/${fileNameRarity}-${paddedId}.png`;
+    // 生成路径：使用 ./assets 确保在 GitHub Pages 子目录下依然正确
+    const relativePath = `./assets/cards/${fileNameRarity}-${paddedId}.png`;
     
     return {
       id: `${rarity}-${paddedId}`,

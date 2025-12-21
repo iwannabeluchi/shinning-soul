@@ -39,8 +39,8 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ card, isRevealed, isLarge
     if (!hasError) {
       console.warn(`[Gacha Warning] 图片加载失败。资源名: ${card.name}, 尝试路径: "${imgSrc}"`);
       
-      // 这里的路径也要相对于 index.html，所以不带 ../
-      setImgSrc('assets/cards/default.png');
+      // 这里的路径也要相对于 index.html，所以添加 ./
+      setImgSrc('./assets/cards/default.png');
       setHasError(true);
     } else if (imgSrc !== card.description) {
       setImgSrc(card.description || 'https://via.placeholder.com/400x600?text=Asset+Missing');
