@@ -12,43 +12,44 @@ interface CharacterCardProps {
 
 const CharacterCard: React.FC<CharacterCardProps> = ({ card, isRevealed, isLarge, count, isLocked }) => {
   const [imgSrc, setImgSrc] = useState(card.imageUrl);
-  const [usePlaceholder, setUsePlaceholder] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
+  // 当卡片变更时重置状态
   useEffect(() => {
-    setImgSrc(card.imageUrl);
-    setUsePlaceholder(false);
+    setImgSrc(card.imageUrl.trim());
+    setHasError(false);
   }, [card.id, card.imageUrl]);
 
   const bloomColor = useMemo(() => {
     if (isLocked || !isRevealed) return 'transparent';
     switch (card.rarity) {
-      case Rarity.SP: return 'rgba(255, 215, 0, 0.5)';
-      case Rarity.SE: return 'rgba(239, 68, 68, 0.4)';
-      case Rarity.CE:
-      case Rarity.XR: return 'rgba(249, 115, 22, 0.35)';
-      case Rarity.VR:
-      case Rarity.MR: return 'rgba(245, 158, 11, 0.3)';
-      default: return 'rgba(168, 85, 247, 0.2)';
+      case Rarity.SP: return 'rgba(255, 235, 50, 1)'; 
+      case Rarity.SE: return 'rgba(255, 30, 30, 1)';  
+      case Rarity.CE: return 'rgba(255, 30, 30, 1)';  
+      case Rarity.XR: return 'rgba(255, 140, 0, 1)'; 
+      case Rarity.VR: return 'rgba(255, 200, 0, 0.9)'; 
+      case Rarity.MR: return 'rgba(255, 200, 0, 0.9)'; 
+      case Rarity.LSR_PLUS: return 'rgba(200, 100, 255, 0.9)'; 
+      case Rarity.LSR: return 'rgba(200, 100, 255, 0.9)'; 
+      default: return 'rgba(255, 255, 255, 0.4)'; 
     }
   }, [card.rarity, isLocked, isRevealed]);
 
-  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    if (usePlaceholder) return;
-    
-    // 获取当前尝试加载的完整绝对路径
-    const fullPath = (e.target as HTMLImageElement).src;
-    console.error(`[Gacha Debug] 无法找到图片。
-    请求路径: ${card.imageUrl}
-    绝对地址: ${fullPath}
-    请检查 GitHub 仓库中是否存在该文件，并确认大小写一致。`);
-    
-    setImgSrc(card.description || '');
-    setUsePlaceholder(true);
+  const handleImgError = () => {
+    if (!hasError) {
+      console.warn(`[Gacha Warning] 图片加载失败。资源名: ${card.name}, 尝试路径: "${imgSrc}"`);
+      
+      // 这里的路径也要相对于 index.html，所以不带 ../
+      setImgSrc('assets/cards/default.png');
+      setHasError(true);
+    } else if (imgSrc !== card.description) {
+      setImgSrc(card.description || 'https://via.placeholder.com/400x600?text=Asset+Missing');
+    }
   };
 
   const cardBaseClasses = `relative transition-all duration-700 group magazine-page-shape bg-[#2a2723] overflow-hidden`;
   const sizeClasses = isLarge ? 'w-[min(60vw,240px)] aspect-[2/3]' : 'w-full aspect-[2/3]';
-  const lockClasses = isLocked ? 'grayscale opacity-40' : '';
+  const lockClasses = isLocked ? 'grayscale opacity-50 blur-[1px]' : 'shadow-2xl';
 
   if (!isRevealed) {
     return (
@@ -66,7 +67,7 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ card, isRevealed, isLarge
         style={{ backgroundColor: bloomColor }}
       ></div>
 
-      <div className={`${cardBaseClasses} ${sizeClasses} ${lockClasses} animate-in fade-in zoom-in duration-700 shadow-2xl border border-white/10`}>
+      <div className={`${cardBaseClasses} ${sizeClasses} ${lockClasses} animate-in fade-in zoom-in duration-700 border border-white/10`}>
         <img 
           src={imgSrc} 
           alt={card.name} 
@@ -74,11 +75,11 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ card, isRevealed, isLarge
           className={`w-full h-full object-cover transition-transform duration-[3000ms] ${!isLocked && 'group-hover:scale-110'}`} 
         />
         
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 pointer-events-none"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-90 pointer-events-none"></div>
         
-        {usePlaceholder && !isLocked && (
-          <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-white/10 backdrop-blur-md rounded text-[6px] text-white/40 font-bold uppercase tracking-widest z-40">
-            Simulated
+        {hasError && !isLocked && (
+          <div className="absolute top-2 left-2 px-1.5 py-0.5 bg-black/40 backdrop-blur-md rounded text-[6px] text-white/60 font-black uppercase tracking-widest z-40">
+            DEFAULT ASSET
           </div>
         )}
 
@@ -96,6 +97,14 @@ const CharacterCard: React.FC<CharacterCardProps> = ({ card, isRevealed, isLarge
         {count !== undefined && count > 0 && (
           <div className="absolute top-2 right-2 bg-white text-black px-1.5 py-0.5 rounded-sm text-[9px] font-black shadow-lg z-30">
             ×{count}
+          </div>
+        )}
+
+        {isLocked && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
+            <svg className="w-8 h-8 text-white/20" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+            </svg>
           </div>
         )}
       </div>

@@ -24,32 +24,26 @@ export const WEIGHTS_SLOT_4_5 = {
 };
 
 /**
- * 核心逻辑：将稀有度枚举转换为文件名的一部分。
- * 默认逻辑：SR+ -> SR_PLUS
- * 提示：如果你的文件名就是 "SR+-001.png"，请删除 .replace(/\+/g, '_PLUS')
+ * 核心路径生成逻辑修复：
+ * 1. 必须使用反引号 `` 才能解析 ${} 变量。
+ * 2. 路径必须是 "assets/..."，因为 index.html 在根目录。
  */
-const normalizeRarityForFile = (rarity: string): string => {
-  return rarity.toUpperCase()
-    .replace(/\+/g, '_PLUS') // 将 + 转换为 _PLUS
-    .replace(/\s+/g, '_');    // 将空格转换为下划线
-};
-
 const createPool = (rarity: Rarity, count: number): Card[] => {
-  const fileRarity = normalizeRarityForFile(rarity);
-  
   return Array.from({ length: count }, (_, i) => {
     const paddedId = (i + 1).toString().padStart(3, '0');
-    const displayRarity = rarity.replace('_PLUS', '+');
-    const name = `${displayRarity}-${paddedId}`;
+    
+    // 转换稀有度字符串为文件名，并确保清理空格
+    const fileNameRarity = rarity.replace(/\s+/g, '_').trim();
+    
+    // 生成路径：使用反引号确保变量插值生效
+    const relativePath = `assets/cards/${fileNameRarity}-${paddedId}.png`;
     
     return {
       id: `${rarity}-${paddedId}`,
-      name: name,
+      name: `${rarity}-${paddedId}`,
       rarity,
-      // 直接使用 assets/ 开头，不带 ./ 
-      // 浏览器会自动相对于 index.html 所在的目录寻找
-      imageUrl: `assets/cards/${fileRarity}-${paddedId}.png`,
-      description: `https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80&sig=${fileRarity}-${paddedId}`
+      imageUrl: relativePath,
+      description: `https://images.unsplash.com/photo-1614850523296-d8c1af93d400?auto=format&fit=crop&w=400&q=80&sig=${rarity}-${paddedId}`
     };
   });
 };
