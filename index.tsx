@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 
-// --- 类型定义 (Types) ---
+// --- Types ---
 enum Rarity {
   N = 'N', R = 'R', SR = 'SR', SR_PLUS = 'SR+', SSR = 'SSR', SSR_PLUS = 'SSR+',
   LR = 'LR', LR_PLUS = 'LR+', LSR = 'LSR', LSR_PLUS = 'LSR+', MR = 'MR',
@@ -23,7 +23,7 @@ interface UserState {
   inventory: Card[];
 }
 
-// --- 常量与概率配置 (Constants) ---
+// --- Constants & Logic ---
 const PRICE_PER_PACK = 9.9;
 const WEIGHTS_SLOT_3 = { [Rarity.LR]: 50.00, [Rarity.LR_PLUS]: 31.25, [Rarity.LSR_PLUS]: 12.50, [Rarity.MR]: 6.25 };
 const WEIGHTS_SLOT_4_5 = {
@@ -56,7 +56,6 @@ const CARD_POOL: Record<string, Card[]> = {
   [Rarity.MEMORY]: createPool(Rarity.MEMORY, 1), [Rarity.AVATAR]: createPool(Rarity.AVATAR, 1), [Rarity.AR_GUIDE]: createPool(Rarity.AR_GUIDE, 1),
 };
 
-// --- 抽卡逻辑 ---
 const rollRarity = (weights: Record<string, number>): Rarity => {
   const totalWeight = Object.values(weights).reduce((a, b) => a + b, 0);
   let random = Math.random() * totalWeight;
@@ -84,7 +83,7 @@ const performPackPull = (): Card[] => {
   return [getRandomFromPool(s1R), getRandomFromPool(s2R), getRandomFromPool(s3R), getRandomFromPool(s4R), getRandomFromPool(s5R)];
 };
 
-// --- 子组件 (Components) ---
+// --- Components ---
 
 const CharacterCard: React.FC<{ card: Card; isRevealed: boolean; isLarge?: boolean; count?: number; isLocked?: boolean }> = ({ card, isRevealed, isLarge, count, isLocked }) => {
   const [imgSrc, setImgSrc] = useState(card.imageUrl);
@@ -110,7 +109,7 @@ const CharacterCard: React.FC<{ card: Card; isRevealed: boolean; isLarge?: boole
 
   if (!isRevealed) {
     return (
-      <div className={`${isLarge ? 'w-[200px]' : 'w-full'} aspect-[2/3] magazine-page-shape bg-[#2a2723] flex items-center justify-center border border-white/5 shadow-2xl overflow-hidden relative group`}>
+      <div className={`${isLarge ? 'w-[200px]' : 'w-full'} aspect-[2/3] magazine-page-shape bg-[#2a2723] flex items-center justify-center border border-white/5 shadow-2xl overflow-hidden relative`}>
         <div className="absolute inset-0 bg-gradient-to-br from-[#3e3a36] to-[#1a1816] opacity-100"></div>
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/leather.png')] opacity-30"></div>
         <div className="relative z-10 flex flex-col items-center">
@@ -163,11 +162,6 @@ const SummonModal: React.FC<{ packs: Card[][]; onClose: () => void }> = ({ packs
     }
   };
 
-  const handleRevealAll = () => {
-    setIsRevealAll(true);
-    setRevealedInPack(5);
-  };
-
   const onPointerDown = (e: React.PointerEvent) => { dragStartX.current = e.clientX; };
   const onPointerUp = (e: React.PointerEvent) => {
     if (dragStartX.current === null || isRevealAll || isAnimating) return;
@@ -179,11 +173,11 @@ const SummonModal: React.FC<{ packs: Card[][]; onClose: () => void }> = ({ packs
     <div className="fixed inset-0 z-[300] bg-[#ebe4d5] paper-texture flex flex-col items-center p-6 select-none overflow-hidden" 
          onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
       
-      {/* 模拟书本中缝阴影 */}
-      <div className="absolute left-1/2 top-0 bottom-0 w-32 -translate-x-1/2 bg-gradient-to-r from-transparent via-black/5 to-transparent pointer-events-none z-10"></div>
+      {/* Spine shadow for "Book" feel */}
+      <div className="absolute left-1/2 top-0 bottom-0 w-1 shadow-[0_0_50px_20px_rgba(0,0,0,0.1)] -translate-x-1/2 pointer-events-none z-10"></div>
 
       <header className="pt-8 text-center animate-in fade-in slide-in-from-top duration-1000">
-        <p className="text-[9px] tracking-[0.4em] font-black text-[#e88c5d] mb-1">Dossier Entry {currentPackIdx + 1} / {packs.length}</p>
+        <p className="text-[9px] tracking-[0.4em] font-black text-[#e88c5d] mb-1 uppercase">Chapter {currentPackIdx + 1} / {packs.length}</p>
         <h2 className="text-2xl font-black italic uppercase tracking-tighter text-[#3e3a36]">Archive Review</h2>
       </header>
 
@@ -198,10 +192,9 @@ const SummonModal: React.FC<{ packs: Card[][]; onClose: () => void }> = ({ packs
           </div>
         ) : (
           <div className="relative w-[210px] aspect-[2/3] preserve-3d">
-            {/* 翻页提示 */}
             {revealedInPack === 0 && (
                 <div className="absolute -top-16 left-0 right-0 text-center animate-bounce z-[100] pointer-events-none">
-                    <span className="bg-[#3e3a36] text-white text-[8px] px-3 py-1.5 rounded-sm font-black uppercase tracking-[0.2em] shadow-xl">Slide to flip page ←</span>
+                    <span className="bg-[#3e3a36] text-white text-[8px] px-3 py-1.5 rounded-sm font-black uppercase tracking-[0.2em] shadow-xl">Flip Archive Page ←</span>
                 </div>
             )}
             
@@ -210,21 +203,21 @@ const SummonModal: React.FC<{ packs: Card[][]; onClose: () => void }> = ({ packs
               const isCurrent = idx === revealedInPack;
               const zIndex = isFlipped ? 10 : (100 - idx);
               
-              // 书页翻转逻辑：以左侧边缘为轴旋转
+              // 3D Flip Logic: Left-axis rotation
               return (
                 <div key={idx} className="absolute inset-0 transition-all duration-1000 ease-[cubic-bezier(0.645,0.045,0.355,1)] origin-left"
                   style={{
                     zIndex: zIndex,
                     transform: isFlipped 
-                      ? 'rotateY(-140deg) skewY(10deg) scale(0.9) translateX(-40px) translateZ(100px)' 
+                      ? 'rotateY(-140deg) skewY(12deg) scale(0.85) translateX(-60px) translateZ(80px)' 
                       : isCurrent ? 'rotateY(0deg) translateZ(0) scale(1)' 
-                      : `translateZ(-${(idx - revealedInPack) * 35}px) translateY(${(idx - revealedInPack) * 5}px) scale(${1 - (idx - revealedInPack) * 0.06})`,
+                      : `translateZ(-${(idx - revealedInPack) * 40}px) translateY(${(idx - revealedInPack) * 6}px) scale(${1 - (idx - revealedInPack) * 0.05})`,
                     opacity: isFlipped ? 0 : 1,
-                    filter: idx > revealedInPack ? `brightness(${1 - (idx - revealedInPack) * 0.25}) blur(${(idx - revealedInPack) * 1.5}px)` : 'none'
+                    filter: idx > revealedInPack ? `brightness(${1 - (idx - revealedInPack) * 0.2}) blur(${(idx - revealedInPack) * 1.5}px)` : 'none'
                   }}>
-                  {/* 书页翻开时的背面阴影模拟 */}
-                  {isFlipped && <div className="absolute inset-0 bg-black/20 z-20 rounded-lg"></div>}
                   <CharacterCard card={card} isRevealed={idx <= revealedInPack} isLarge />
+                  {/* Subtle page back-side shadow during flip */}
+                  {isFlipped && <div className="absolute inset-0 bg-black/10 z-20 rounded-lg"></div>}
                 </div>
               );
             })}
@@ -234,13 +227,12 @@ const SummonModal: React.FC<{ packs: Card[][]; onClose: () => void }> = ({ packs
 
       <footer className="pb-16 flex flex-col items-center gap-6 w-full max-w-md z-20">
         {!isRevealAll && revealedInPack < 5 && (
-            <button onClick={handleRevealAll} className="text-[10px] font-black text-[#3e3a36]/30 uppercase tracking-[0.3em] hover:text-[#e88c5d] transition-colors border-b-2 border-transparent hover:border-[#e88c5d] pb-1">Reveal Dossier</button>
+            <button onClick={() => { setIsRevealAll(true); setRevealedInPack(5); }} className="text-[10px] font-black text-[#3e3a36]/30 uppercase tracking-[0.3em] hover:text-[#e88c5d] transition-colors border-b-2 border-transparent hover:border-[#e88c5d] pb-1">Reveal Dossier (一键开包)</button>
         )}
         <button onClick={handleNext} disabled={isAnimating} className="px-14 py-4 bg-[#e88c5d] text-white font-black italic cutout-border hover:scale-105 active:scale-95 transition-all shadow-2xl uppercase tracking-[0.2em] text-sm disabled:opacity-50">
-            { (isRevealAll || revealedInPack >= 5) ? (currentPackIdx < packs.length - 1 ? "Next Chapter" : "Close Archive") : "Flip Page" }
+            { (isRevealAll || revealedInPack >= 5) ? (currentPackIdx < packs.length - 1 ? "Confirm dossier" : "Complete Review") : "Flip Page" }
         </button>
         
-        {/* 进度条 */}
         <div className="w-full flex items-center gap-4 opacity-40">
             <div className="flex-1 h-[2px] bg-black/10 rounded-full overflow-hidden">
                 <div className="h-full bg-[#3e3a36] transition-all duration-1000" style={{ width: `${(revealedInPack / 5) * 100}%` }}></div>
@@ -252,16 +244,16 @@ const SummonModal: React.FC<{ packs: Card[][]; onClose: () => void }> = ({ packs
   );
 };
 
-// --- 主程序 (App) ---
+// --- Main App ---
 const App = () => {
   const [userState, setUserState] = useState<UserState>(() => {
-    const saved = localStorage.getItem('shining_soul_v3');
+    const saved = localStorage.getItem('shining_soul_v3_revised');
     return saved ? JSON.parse(saved) : { totalSpent: 0, inventory: [] };
   });
   const [summonResults, setSummonResults] = useState<Card[][] | null>(null);
   const [activeTab, setActiveTab] = useState<'summon' | 'archive'>('summon');
 
-  useEffect(() => { localStorage.setItem('shining_soul_v3', JSON.stringify(userState)); }, [userState]);
+  useEffect(() => { localStorage.setItem('shining_soul_v3_revised', JSON.stringify(userState)); }, [userState]);
 
   const handleSummon = (count: number) => {
     const results = Array.from({ length: count }, () => performPackPull());
@@ -273,9 +265,9 @@ const App = () => {
   };
 
   const handleReset = () => {
-    if (confirm("Reset the archive? All collected data will be lost. (重置图鉴吗？)")) {
+    if (confirm("Clear all archived records? (清空所有图鉴数据吗？)")) {
       setUserState({ totalSpent: 0, inventory: [] });
-      localStorage.removeItem('shining_soul_v3');
+      localStorage.removeItem('shining_soul_v3_revised');
     }
   };
 
@@ -297,13 +289,12 @@ const App = () => {
 
   return (
     <div className="h-screen flex flex-col bg-[#ebe4d5] paper-texture overflow-hidden">
-      {/* 召唤界面 */}
-      <div className={`flex flex-col flex-1 transition-all duration-700 ${activeTab === 'archive' ? 'blur-3xl scale-90 opacity-0 pointer-events-none' : ''}`}>
+      <div className={`flex flex-col flex-1 transition-all duration-700 ${activeTab === 'archive' ? 'blur-3xl scale-95 opacity-0 pointer-events-none' : ''}`}>
         <header className="pt-20 text-center z-10">
           <h1 className="text-5xl font-black tracking-widest italic uppercase text-[#3e3a36] drop-shadow-sm">重返未来 | 闪魂</h1>
-          <p className="text-[10px] tracking-[0.6em] opacity-30 uppercase mt-3 font-bold">1999 • Shining Soul Simulator</p>
+          <p className="text-[10px] tracking-[0.6em] opacity-30 uppercase mt-3 font-bold">1999 • ARCHIVE SIMULATOR</p>
           <div className="mt-10 inline-block px-12 py-3 border-y-2 border-black/5">
-             <p className="text-[10px] font-black uppercase opacity-20 tracking-widest mb-1">Exchange Funds</p>
+             <p className="text-[10px] font-black uppercase opacity-20 tracking-widest mb-1">Total Exchange Funds</p>
              <p className="text-2xl font-black italic text-[#3e3a36]">¥ {userState.totalSpent.toFixed(2)}</p>
           </div>
         </header>
@@ -314,11 +305,10 @@ const App = () => {
 
         <footer className="pb-24 flex justify-center gap-10 z-20">
           <button onClick={() => handleSummon(1)} className="px-12 py-4 border-2 border-[#3e3a36] font-black cutout-border hover:bg-[#3e3a36] hover:text-white transition-all uppercase italic tracking-widest">1卷订阅</button>
-          <button onClick={() => handleSummon(5)} className="px-14 py-5 bg-[#3e3a36] text-white font-black italic cutout-border hover:bg-black transition-all shadow-[0_15px_40px_rgba(0,0,0,0.2)] scale-110 uppercase tracking-widest">5卷订阅</button>
+          <button onClick={() => handleSummon(5)} className="px-14 py-5 bg-[#3e3a36] text-white font-black italic cutout-border hover:bg-black transition-all shadow-[0_15px_40px_rgba(0,0,0,0.15)] scale-110 uppercase tracking-widest">5卷订阅</button>
         </footer>
       </div>
 
-      {/* 图鉴界面 */}
       {activeTab === 'archive' && (
         <div className="fixed inset-0 z-[150] bg-[#ebe4d5] paper-texture flex flex-col animate-in slide-in-from-bottom duration-700">
           <header className="px-10 py-12 border-b border-black/5 flex flex-col md:flex-row justify-between items-center gap-8">
@@ -326,23 +316,23 @@ const App = () => {
               <h2 className="text-5xl font-black italic uppercase text-[#3e3a36] tracking-tighter">Illustrated Guide</h2>
               <div className="flex gap-6 mt-3">
                 <p className="text-[11px] font-bold opacity-30 uppercase tracking-[0.3em]">{progress.count} / {progress.total} Synchronized</p>
-                <button onClick={handleReset} className="text-[10px] font-black text-red-800/40 uppercase tracking-widest hover:text-red-600 transition-colors">Clear Records</button>
+                <button onClick={handleReset} className="text-[10px] font-black text-red-800/40 uppercase tracking-widest hover:text-red-600 transition-colors">Clear Archive</button>
               </div>
             </div>
             <div className="w-full md:w-80">
               <div className="flex justify-between text-[10px] font-black uppercase mb-2 tracking-widest opacity-60">
-                <span>Sync Rate</span><span>{progress.rate}%</span>
+                <span>Synchronicity</span><span>{progress.rate}%</span>
               </div>
               <div className="w-full h-2.5 bg-black/5 rounded-full overflow-hidden shadow-inner p-[1px]">
                 <div className="h-full bg-[#e88c5d] transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(232,140,93,0.5)] rounded-full" style={{ width: `${progress.rate}%` }}></div>
               </div>
             </div>
-            <button onClick={() => setActiveTab('summon')} className="px-10 py-4 bg-[#3e3a36] text-white font-black italic cutout-border hover:bg-black transition-all uppercase tracking-widest">Back</button>
+            <button onClick={() => setActiveTab('summon')} className="px-10 py-4 bg-[#3e3a36] text-white font-black italic cutout-border hover:bg-black transition-all uppercase tracking-widest">Close</button>
           </header>
           
           <div className="flex-1 overflow-y-auto p-10 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-8">
             {allCards.map((card, i) => (
-              <div key={card.id} className="flex flex-col items-center animate-in fade-in slide-in-from-bottom duration-500" style={{ animationDelay: `${i * 20}ms` }}>
+              <div key={card.id} className="flex flex-col items-center animate-in fade-in slide-in-from-bottom duration-500" style={{ animationDelay: `${i * 15}ms` }}>
                 <CharacterCard card={card} isRevealed={true} isLocked={!inventoryMap[card.id]} count={inventoryMap[card.id]} />
                 <p className={`mt-3 text-[9px] font-black uppercase tracking-tight truncate w-full text-center transition-opacity duration-500 ${inventoryMap[card.id] ? 'opacity-100' : 'opacity-20'}`}>{card.name}</p>
               </div>
@@ -351,13 +341,11 @@ const App = () => {
         </div>
       )}
 
-      {/* 底部导航 */}
       <button onClick={() => setActiveTab('archive')} className={`fixed bottom-10 left-10 w-20 h-20 bg-white/60 backdrop-blur-2xl rounded-full border border-black/5 flex flex-col items-center justify-center shadow-2xl hover:scale-110 transition-all z-[200] group ${activeTab === 'archive' ? 'hidden' : ''}`}>
-        <span className="text-[11px] font-black uppercase text-[#3e3a36] tracking-widest">Archive</span>
+        <span className="text-[11px] font-black uppercase text-[#3e3a36] tracking-widest">Dossier</span>
         <div className="w-5 h-1 bg-[#e88c5d] mt-1.5 group-hover:w-10 transition-all"></div>
       </button>
 
-      {/* 召唤模态框 */}
       {summonResults && <SummonModal packs={summonResults} onClose={() => setSummonResults(null)} />}
     </div>
   );
